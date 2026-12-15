@@ -1,0 +1,15 @@
+# Front-end ADRs
+
+Architecture decision records and reference material for the front end of my personal projects.
+
+| File | What it is |
+| --- | --- |
+| [0001-adopt-patternfly.md](0001-adopt-patternfly.md) | Decision: use PatternFly as the UI component library |
+| [patternfly-interface-sample.md](patternfly-interface-sample.md) | A reusable PatternFly page layout to copy into new projects |
+| [rendering-test.md](rendering-test.md) | How components get rendering tests (Jest + React Testing Library) |
+| [accessibility-checklist.md](accessibility-checklist.md) | Checks every new screen goes through before merge |
+
+## ADR format
+
+Each ADR uses the same sections: **Status**, **Context**, **Decision**, **Consequences**.
+Number new ADRs in order (`0002-…`, `0003-…`) and never renumber old ones; if a decision changes, write a new ADR that supersedes it.
