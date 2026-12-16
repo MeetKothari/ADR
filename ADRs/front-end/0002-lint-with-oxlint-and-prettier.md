@@ -1,7 +1,7 @@
 # 0002 — Lint with oxlint and format with Prettier
 
 **Status:** Accepted
-**Date:** 2026-12-15
+**Date:** 2026-12-15 (rules tightened the same day)
 
 ## Context
 
@@ -17,16 +17,25 @@ Options considered:
 
 ## Decision
 
-Use **oxlint** for linting and **Prettier** for formatting.
+Use **oxlint** for linting and **Prettier** for formatting, set up to be strict: anything flagged fails the build, with no warning tier that gets ignored.
 
-- Config: [`.oxlintrc.json`](https://github.com/MeetKothari/patternfly-playground/blob/main/.oxlintrc.json) and [`.prettierrc.json`](https://github.com/MeetKothari/patternfly-playground/blob/main/.prettierrc.json).
-- `correctness` rules are errors and `suspicious` rules are warnings, and `npm run lint` uses `--max-warnings=0`. React hooks, jsx-a11y, import and TypeScript plugins are on.
-- PatternFly's recommended patterns are allowed: deep default icon imports (`@patternfly/react-icons/dist/esm/icons/...`) and side-effect CSS imports.
-- Prettier: single quotes, semicolons, trailing commas, 120-column lines.
-- Scripts: `lint`, `format`, `format:check` (see [`package.json`](https://github.com/MeetKothari/patternfly-playground/blob/main/package.json)).
+**Lint** ([`.oxlintrc.json`](https://github.com/MeetKothari/patternfly-playground/blob/main/.oxlintrc.json)):
+
+- `correctness`, `suspicious` and `perf` categories are errors, and `npm run lint` uses `--max-warnings=0`.
+- JS: `eqeqeq`, `curly: all`, `prefer-const`, `prefer-template`, `no-else-return`, `no-nested-ternary`, `no-param-reassign`, `object-shorthand`, `no-console` (warn/error allowed), unused vars (a `_` prefix opts out).
+- TypeScript: inline `type` imports, interfaces for object types, no `any`, no non-null assertions, no `@ts-` comment escapes.
+- React: hooks rules and exhaustive deps as errors, keys (no array-index keys), self-closing tags, no useless fragments or braces, no `dangerouslySetInnerHTML`. jsx-a11y rules on.
+- Imports: no duplicates, no cycles, imports first. PatternFly's recommended patterns are allowed: deep default icon imports and side-effect CSS imports.
+- Test files also get oxlint's Vitest rules: no `.only` / `.skip`, every test asserts, typed mocks.
+
+**Types** ([`tsconfig.json`](https://github.com/MeetKothari/patternfly-playground/blob/main/tsconfig.json)): because oxlint has no type-aware rules, the compiler does that part: `strict` plus `noUncheckedIndexedAccess`, `noImplicitReturns`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters` and `verbatimModuleSyntax`.
+
+**Format** ([`.prettierrc.json`](https://github.com/MeetKothari/patternfly-playground/blob/main/.prettierrc.json)): every option written out (single quotes, semicolons, trailing commas, 120 columns, LF line endings) so a Prettier default change can't silently reformat the repo. Prettier is pinned to an exact version. `.editorconfig` and `.gitattributes` match it.
+
+**Enforcement:** `npm run check` runs typecheck, lint, format check and tests. A pre-commit hook (simple-git-hooks + lint-staged) runs oxlint and Prettier on staged files, and CI runs every check on each push ([0004](0004-ci-with-github-actions.md)).
 
 ## Consequences
 
 - **Good:** works with TypeScript 7 without a second compiler; lint runs in milliseconds; one small config file.
-- **Bad:** no type-aware rules (for example `no-floating-promises`) and fewer third-party plugins than ESLint. Some rules behave slightly differently from their ESLint originals.
-- **Follow-up:** CI runs `lint` and `format:check` alongside test and build. Reconsider ESLint once typescript-eslint supports TypeScript 7, if type-aware rules turn out to be needed.
+- **Bad:** no type-aware lint rules (for example `no-floating-promises`); the stricter compiler options cover part of that gap. Fewer third-party plugins than ESLint, and some rules behave slightly differently from their ESLint originals. Strict rules mean the occasional justified `oxlint-disable-next-line` with a comment saying why.
+- **Follow-up:** reconsider ESLint once typescript-eslint supports TypeScript 7, if type-aware rules turn out to be needed.
