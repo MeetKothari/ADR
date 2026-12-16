@@ -4,13 +4,13 @@ Every front-end component gets at least one rendering test: it mounts, shows the
 
 ## Tooling
 
-- **Jest** (or Vitest) as the runner, with a `jsdom` environment
+- **Vitest** as the runner, with a `jsdom` environment (see [0003](0003-test-with-vitest.md) for why not Jest)
 - **React Testing Library** for rendering and queries
 - **@testing-library/user-event** for interactions
-- **@testing-library/jest-dom** for readable assertions
+- **@testing-library/jest-dom** for readable assertions (`toBeInTheDocument()` and friends; it works with Vitest despite the name)
 
 ```bash
-npm install -D jest jest-environment-jsdom @testing-library/react @testing-library/user-event @testing-library/jest-dom
+npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom
 ```
 
 ## Rules
@@ -26,15 +26,14 @@ Tests for [`ItemListPage`](patternfly-interface-sample.md):
 
 ```tsx
 // ItemListPage.test.tsx
-import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import '@testing-library/jest-dom';
-import { ItemListPage, Item } from './ItemListPage';
+import { describe, expect, it, vi } from 'vitest';
+import { ItemListPage, type Item } from './ItemListPage';
 
 const items: Item[] = [
-  { id: '1', name: 'nightly-sync', owner: 'meet', status: 'Active' },
-  { id: '2', name: 'backfill-2026', owner: 'meet', status: 'Paused' },
+  { id: '1', name: 'nightly-sync', owner: 'data-team', status: 'Active' },
+  { id: '2', name: 'backfill-2026', owner: 'data-team', status: 'Paused' },
 ];
 
 describe('ItemListPage', () => {
@@ -69,7 +68,7 @@ describe('ItemListPage', () => {
 
   it('only shows the create button when a handler is passed', async () => {
     const user = userEvent.setup();
-    const onCreate = jest.fn();
+    const onCreate = vi.fn<() => void>();
     const { rerender } = render(<ItemListPage title="Pipelines" items={items} />);
 
     expect(screen.queryByRole('button', { name: 'Create item' })).not.toBeInTheDocument();
@@ -82,16 +81,37 @@ describe('ItemListPage', () => {
 });
 ```
 
-## Jest config
+## Vitest config
 
-```js
-// jest.config.js
-module.exports = {
-  testEnvironment: 'jsdom',
-  transform: { '^.+\\.(t|j)sx?$': 'ts-jest' },
-  moduleNameMapper: { '\\.(css|less|scss)$': 'identity-obj-proxy' },
-  transformIgnorePatterns: ['node_modules/(?!@patternfly)'],
-};
+Tests run through the app's own Vite config, so PatternFly's ES modules and CSS imports need no special handling:
+
+```ts
+// vite.config.ts
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    css: false,
+    restoreMocks: true,
+  },
+});
 ```
 
-`transformIgnorePatterns` matters: PatternFly ships ES modules (`dist/esm`), so Jest has to transform them or imports fail.
+```ts
+// src/test/setup.ts
+import '@testing-library/jest-dom/vitest';
+import { cleanup } from '@testing-library/react';
+import { afterEach } from 'vitest';
+
+afterEach(() => {
+  cleanup();
+});
+```
+
+Working setup: [patternfly-playground](https://github.com/MeetKothari/patternfly-playground) (`npm test`).

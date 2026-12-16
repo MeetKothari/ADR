@@ -6,8 +6,10 @@ Architecture decision records and reference material for the front end of my per
 | --- | --- |
 | [0001-adopt-patternfly.md](0001-adopt-patternfly.md) | Decision: use PatternFly as the UI component library |
 | [0002-lint-with-oxlint-and-prettier.md](0002-lint-with-oxlint-and-prettier.md) | Decision: lint with oxlint and format with Prettier |
+| [0003-test-with-vitest.md](0003-test-with-vitest.md) | Decision: run component tests with Vitest |
+| [0004-ci-with-github-actions.md](0004-ci-with-github-actions.md) | Decision: run checks in CI with GitHub Actions |
 | [patternfly-interface-sample.md](patternfly-interface-sample.md) | A reusable PatternFly page layout to copy into new projects |
-| [rendering-test.md](rendering-test.md) | How components get rendering tests (Jest + React Testing Library) |
+| [rendering-test.md](rendering-test.md) | How components get rendering tests (Vitest + React Testing Library) |
 | [accessibility-checklist.md](accessibility-checklist.md) | Checks every new screen goes through before merge |
 
 ## ADR format

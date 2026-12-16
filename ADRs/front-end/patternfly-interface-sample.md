@@ -118,8 +118,8 @@ export const ItemListPage: React.FC<ItemListPageProps> = ({ title, items, onCrea
 <ItemListPage
   title="Pipelines"
   items={[
-    { id: '1', name: 'nightly-sync', owner: 'meet', status: 'Active' },
-    { id: '2', name: 'backfill-2026', owner: 'meet', status: 'Paused' },
+    { id: '1', name: 'nightly-sync', owner: 'data-team', status: 'Active' },
+    { id: '2', name: 'backfill-2026', owner: 'data-team', status: 'Paused' },
   ]}
   onCreate={() => console.log('create')}
 />
