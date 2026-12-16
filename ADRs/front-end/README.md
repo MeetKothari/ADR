@@ -5,6 +5,7 @@ Architecture decision records and reference material for the front end of my per
 | File | What it is |
 | --- | --- |
 | [0001-adopt-patternfly.md](0001-adopt-patternfly.md) | Decision: use PatternFly as the UI component library |
+| [0002-lint-with-oxlint-and-prettier.md](0002-lint-with-oxlint-and-prettier.md) | Decision: lint with oxlint and format with Prettier |
 | [patternfly-interface-sample.md](patternfly-interface-sample.md) | A reusable PatternFly page layout to copy into new projects |
 | [rendering-test.md](rendering-test.md) | How components get rendering tests (Jest + React Testing Library) |
 | [accessibility-checklist.md](accessibility-checklist.md) | Checks every new screen goes through before merge |
