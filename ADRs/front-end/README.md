@@ -11,6 +11,7 @@ Architecture decision records and reference material for the front end of my per
 | [0005-dark-theme-via-patternfly-class.md](0005-dark-theme-via-patternfly-class.md) | Decision: switch to dark theme with PatternFly's theme class |
 | [0006-toast-state-in-react-context.md](0006-toast-state-in-react-context.md) | Decision: hold toast notifications in React context with a `useToast()` hook |
 | [0007-config-driven-forms-without-a-form-library.md](0007-config-driven-forms-without-a-form-library.md) | Decision: build forms from a field config with plain React state, no form library |
+| [0008-hash-routing-without-a-router-library.md](0008-hash-routing-without-a-router-library.md) | Decision: route the demo app through the URL hash with a small hook, no router library |
 | [patternfly-interface-sample.md](patternfly-interface-sample.md) | A reusable PatternFly page layout to copy into new projects |
 | [rendering-test.md](rendering-test.md) | How components get rendering tests (Vitest + React Testing Library) |
 | [accessibility-checklist.md](accessibility-checklist.md) | Checks every new screen goes through before merge |
